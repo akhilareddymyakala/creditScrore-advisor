@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <title>Recourse - {{ user.name }}</title>
+    <style>
+        .path-card { transition: transform 0.2s; }
+        .path-card:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body class="container py-5 bg-light">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">Analysis for {{ user.name }}</h1>
+            <span class="badge {% if user.status == 'Approved' %}bg-success{% else %}bg-danger{% endif %} shadow-sm">
+                Current Status: {{ user.status }}
+            </span>
+        </div>
+        <a href="/" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-dark text-white">Current Profile</div>
+                <div class="card-body">
+                    <div class="mb-2"><strong>Income:</strong> ${{ "{:,.2f}".format(user.income) }}</div>
+                    <div class="mb-2"><strong>Debt:</strong> ${{ "{:,.2f}".format(user.debt) }}</div>
+                    <div class="mb-2"><strong>Savings:</strong> ${{ "{:,.2f}".format(user.savings) }}</div>
+                    <hr>
+                    <p class="text-muted mb-1 small"><strong>Education:</strong> {{ user.education }}</p>
+                    <p class="text-muted small"><strong>Gender:</strong> {{ user.gender }}</p>
+                    <div class="alert alert-info py-2 px-3 small mt-3">
+                        ℹ️ Education and Gender are considered <strong>immutable</strong> and were not altered during analysis.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <h4 class="mb-3">
+                {% if user.status == 'Approved' %}Decision Justification{% else %}Proposed Actionable Paths{% endif %}
+            </h4>
+
+            {% for res in results %}
+            <div class="card path-card shadow-sm mb-3 {% if user.status == 'Approved' %}border-success{% else %}border-primary{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title my-0 {% if user.status == 'Approved' %}text-success{% else %}text-primary{% endif %}">
+                            {{ res.strategy }}
+                        </h5>
+                        <span class="badge {% if user.status == 'Approved' %}bg-success{% else %}bg-primary{% endif %}">
+                            Verified Path
+                        </span>
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        {% if user.status == 'Approved' %}
+                            Factors ensuring your approval:
+                        {% else %}
+                            To reach an <strong>Approved</strong> state, our system suggests:
+                        {% endif %}
+                    </p>
+
+                    <div class="bg-light p-3 rounded border-start border-4 {% if user.status == 'Approved' %}border-success{% else %}border-primary{% endif %}">
+                        <ul class="mb-0">
+                            {% for step in res.steps %}
+                            <li class="fw-bold py-1">{{ step }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">No recourse paths could be generated for this profile.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
